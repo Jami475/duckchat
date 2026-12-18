@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuckChat</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09090a;--p1:#111113;--p2:#19191c;--line:#262629;--gold:#d9b45a;--gold2:#f2d98b;--ink:#efe9dc;--soft:#8d887b;height:100%}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.4 Manrope,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+[hidden]{display:none!important}
+.logo{font:700 1.7rem "Playfair Display",serif;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;color:#17130a;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.btn.g{background:none;color:var(--ink);border:1px solid var(--line)}
+input[type=text],input[type=password],input[type=search]{width:100%;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline-offset:0}
+.av{border-radius:50%;background:var(--p2);border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:"Playfair Display",serif;font-weight:700;overflow:hidden;flex:none;padding:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.soft{color:var(--soft);font-size:.85rem}
+/* Login */
+#auth{min-height:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 50% at 50% 0,#2a2210 0,transparent 70%)}
+#auth form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+#auth .logo{font-size:3.4rem;text-align:center}
+#err{color:#ff8f7a;min-height:1.2em;margin:0;font-size:.9rem}
+/* App */
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--p1)}
+header button{background:none;border:0;padding:0;border-radius:50%}
+main{flex:1;display:flex;min-height:0}
+aside{width:330px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--p1)}
+aside .s{padding:12px}
+#list{overflow-y:auto;flex:1}
+.row{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:11px 16px}
+.row:hover,.row.on{background:var(--p2)}
+.row .mid{flex:1;min-width:0}
+.row b,.row .pv{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .pv{color:var(--soft);font-size:.85rem}
+.row .rt{text-align:right;font-size:.75rem;color:var(--soft)}
+.badge{display:inline-block;margin-top:3px;background:var(--gold);color:#17130a;border-radius:10px;min-width:20px;padding:0 6px;font-weight:700}
+.dot{position:relative}.dot.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#58d68d;border:2px solid var(--p1)}
+#chat{flex:1;display:flex;flex-direction:column;min-width:0}
+#empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--soft);padding:20px}
+#pane{flex:1;display:flex;flex-direction:column;min-height:0}
+#head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--p1);border-bottom:1px solid var(--line)}
+#head .t{flex:1;min-width:0}#head b{display:block}
+#back{display:none;border:0;background:none;font-size:1.8rem;color:var(--gold)}
+#pAvB{border:0;background:none;padding:0;border-radius:50%}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--cbg,transparent)}
+.m{max-width:min(78%,520px);padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--p2);align-self:flex-start;overflow-wrap:anywhere;cursor:pointer}
+.m.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#f2d98b,#d9b45a);color:#17130a}
+.m img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.m .q{border-left:3px solid var(--gold);background:#0004;padding:3px 8px;border-radius:6px;margin-bottom:4px;font-size:.85rem;opacity:.85}
+.m .meta{font-size:.7rem;opacity:.65;text-align:right;margin-top:2px}.m .meta.rd{opacity:1;font-weight:700}
+.m i{opacity:.7}.m .act{display:flex;gap:8px;margin-top:6px}
+.m .act button{border:1px solid #0004;background:#0003;border-radius:8px;padding:3px 10px;font-size:.8rem}
+#rbar{display:flex;align-items:center;gap:10px;padding:6px 16px;background:var(--p1);border-top:1px solid var(--line);border-left:3px solid var(--gold)}
+#rbar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbar button{border:0;background:none;font-size:1.2rem}
+#form{display:flex;gap:8px;padding:10px 12px;background:var(--p1);border-top:1px solid var(--line);align-items:center}
+#form label{cursor:pointer;font-size:1.5rem;color:var(--gold);padding:0 6px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+/* Modal */
+#modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:20px;z-index:9}
+#modal .box{background:var(--p1);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:350px;display:flex;flex-direction:column;gap:12px;align-items:stretch;max-height:92vh;overflow:auto}
+#modal .box>.av{align-self:center}
+.sw{display:flex;gap:10px}.sw button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line)}.sw .on{border-color:var(--gold2)}
+@media(max-width:720px){aside{width:100%;border:0}#chat{display:none}.inchat aside{display:none}.inchat #chat{display:flex}#back{display:block}}
+</style>
+</head>
+<body>
+<div id="auth" hidden>
+  <form id="authForm">
+    <h1 class="logo">DuckChat</h1>
+    <input type="text" id="aName" placeholder="Anzeigename" maxlength="20" autocomplete="nickname" hidden>
+    <input type="text" id="aUser" placeholder="Benutzername" maxlength="20" autocomplete="username" autocapitalize="none">
+    <input type="password" id="aPass" placeholder="Passwort" autocomplete="current-password">
+    <p id="err" role="alert"></p>
+    <button class="btn" id="aGo">Anmelden</button>
+    <button type="button" class="btn g" id="aSwitch">Neues Konto erstellen</button>
+  </form>
+</div>
+<div id="app" hidden>
+  <header><h1 class="logo">DuckChat</h1><button id="meBtn" aria-label="Mein Profil"></button></header>
+  <main>
+    <aside><div class="s"><input type="search" id="search" placeholder="Personen suchen" aria-label="Suchen"></div><div id="list"></div></aside>
+    <section id="chat">
+      <div id="empty"><div><h2 class="logo" style="font-size:2.2rem">Willkommen</h2><p>Wähle links eine Person, um zu schreiben.</p></div></div>
+      <div id="pane" hidden>
+        <div id="head"><button id="back" aria-label="Zurück">‹</button><button id="pAvB" aria-label="Chat-Einstellungen"></button><div class="t"><b id="pName"></b><span class="soft" id="pSub"></span></div></div>
+        <div id="msgs"></div>
+        <div id="rbar" hidden><span id="rtxt"></span><button id="rx" aria-label="Antwort abbrechen">×</button></div>
+        <form id="form"><label title="Foto senden">＋<input type="file" id="file" accept="image/*" aria-label="Foto senden"></label><input type="text" id="txt" maxlength="2000" placeholder="Nachricht" autocomplete="off" aria-label="Nachricht"><button class="btn">Senden</button></form>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="modal" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let token=LS('tok'),me,users={},msgs=[],cur=null,reply=null,typing={},es,reg=false,toBottom=false;
+const prefs=Object.assign({nick:{},bg:{},site:'#09090a'},LS('prefs'));
+const savePrefs=()=>LS('prefs',prefs);
+const applySite=()=>document.documentElement.style.setProperty('--bg',prefs.site);applySite();
+const api=(p,b)=>fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(b||{})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Fehler');return j});
+const nm=id=>prefs.nick[id]||users[id]?.name||'?';
+const hhmm=t=>new Date(t).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+function av(u,s){const d=el('div','av');d.style.cssText=`width:${s}px;height:${s}px;font-size:${s*.42}px`;if(u?.avatar){const i=new Image();i.src=u.avatar;i.alt='';d.append(i)}else d.textContent=(u?.name||'?')[0].toUpperCase();return d}
+function shrink(f,max,q,sq,cb){const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');
+  if(sq){const s=Math.min(i.width,i.height);c.width=c.height=max;x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,max,max)}
+  else{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;x.drawImage(i,0,0,c.width,c.height)}
+  URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',q))};i.src=u}
+
+/* Anmeldung */
+$('#aSwitch').onclick=()=>{reg=!reg;$('#aName').hidden=!reg;$('#aGo').textContent=reg?'Konto erstellen':'Anmelden';$('#aSwitch').textContent=reg?'Ich habe schon ein Konto':'Neues Konto erstellen';$('#err').textContent=''};
+$('#authForm').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
+  try{const r=await fetch('/api/'+(reg?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('#aUser').value,pass:$('#aPass').value,name:$('#aName').value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);token=j.token;LS('tok',token);connect()}catch(x){$('#err').textContent=x.message||'Verbindung fehlgeschlagen.'}};
+function logout(){LS('tok',null);location.reload()}
+
+/* Verbindung */
+function connect(){
+  es=new EventSource('/api/events?token='+token);
+  es.addEventListener('init',e=>{const d=JSON.parse(e.data);me=d.me;users={};d.users.forEach(u=>users[u.id]=u);msgs=d.msgs;$('#auth').hidden=true;$('#app').hidden=false;$('#meBtn').replaceChildren(av(me,42));render()});
+  es.addEventListener('user',e=>{const u=JSON.parse(e.data);users[u.id]=u;if(u.id===me?.id){me=u;$('#meBtn').replaceChildren(av(me,42))}render()});
+  es.addEventListener('msg',e=>{const m=JSON.parse(e.data),i=msgs.findIndex(x=>x.id===m.id);i<0?msgs.push(m):msgs[i]=m;
+    if(m.to===me.id&&m.from===cur&&!m.read)api('read',{from:cur}).catch(()=>{});render()});
+  es.addEventListener('read',e=>{const d=JSON.parse(e.data);msgs.forEach(m=>{if(m.from===d.from&&m.to===d.by)m.read=true});render()});
+  es.addEventListener('typing',e=>{const d=JSON.parse(e.data);typing[d.from]=Date.now();status();setTimeout(status,3600)});
+  es.onerror=()=>{if(es.readyState===2){LS('tok',null);$('#app').hidden=true;$('#auth').hidden=false}};
+}
+
+/* Anzeige */
+const render=()=>{renderList();renderChat()};
+const last=id=>{for(let i=msgs.length-1;i>=0;i--){const m=msgs[i];if(m.from===id||m.to===id)return m}};
+function renderList(){const q=$('#search').value.toLowerCase(),l=$('#list');l.replaceChildren();
+  Object.values(users).filter(u=>u.id!==me.id&&(nm(u.id)+u.id).toLowerCase().includes(q)).map(u=>({u,m:last(u.id)}))
+   .sort((a,b)=>(b.m?.ts||0)-(a.m?.ts||0)||nm(a.u.id).localeCompare(nm(b.u.id))).forEach(({u,m})=>{
+    const b=el('button','row'+(u.id===cur?' on':'')),w=el('div','dot'+(u.online?' on':''));w.append(av(u,46));
+    const mid=el('div','mid');mid.append(el('b','',nm(u.id)),el('span','pv',m?(m.from===me.id?'Du: ':'')+(m.del?'Gelöscht':m.text||'Foto'):'@'+u.id));
+    const rt=el('div','rt',m?hhmm(m.ts):''),n=msgs.filter(x=>x.from===u.id&&x.to===me.id&&!x.read).length;
+    if(n){rt.append(el('br'),el('span','badge',n))}
+    b.append(w,mid,rt);b.onclick=()=>open(u.id);l.append(b)});
+  if(!l.children.length)l.append(el('p','soft','Noch niemand da. Schick den Link an deine Freunde.')).parentNode.lastChild.style.padding='16px'}
+function open(id){cur=id;reply=null;toBottom=true;document.body.classList.add('inchat');if(msgs.some(m=>m.from===id&&m.to===me.id&&!m.read))api('read',{from:id}).catch(()=>{});render();$('#txt').focus()}
+$('#back').onclick=()=>{cur=null;document.body.classList.remove('inchat');render()};
+$('#search').oninput=renderList;
+function status(){if(!cur)return;const u=users[cur];$('#pSub').textContent=Date.now()-(typing[cur]||0)<3500?'schreibt…':u.online?'online':'zuletzt online '+new Date(u.seen).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}
+function renderChat(){
+  $('#empty').hidden=!!cur;$('#pane').hidden=!cur;if(!cur)return;
+  $('#pName').textContent=nm(cur);$('#pAvB').replaceChildren(av(users[cur],42));status();
+  $('#rbar').hidden=!reply;if(reply){const r=msgs.find(x=>x.id===reply);$('#rtxt').textContent=r?(r.text||'Foto'):''}
+  const box=$('#msgs');box.style.setProperty('--cbg',prefs.bg[cur]||'transparent');
+  const stick=toBottom||box.scrollTop+box.clientHeight>box.scrollHeight-90;box.replaceChildren();
+  msgs.filter(m=>m.from===cur||m.to===cur).forEach(m=>{
+    const mine=m.from===me.id,d=el('div','m'+(mine?' me':''));
+    if(m.reply){const r=msgs.find(x=>x.id===m.reply);if(r)d.append(el('div','q',r.del?'Gelöschte Nachricht':r.text||'Foto'))}
+    if(m.del)d.append(el('i','','Nachricht gelöscht'));else{if(m.img){const i=new Image();i.src=m.img;i.alt='Foto';d.append(i)}if(m.text)d.append(el('div','',m.text))}
+    d.append(el('div','meta'+(mine&&m.read?' rd':''),hhmm(m.ts)+(mine&&!m.del?(m.read?' ✓✓':' ✓'):'')));
+    if(!m.del)d.onclick=e=>{if(e.target.tagName==='BUTTON')return;const a=d.querySelector('.act');if(a)return a.remove();
+      const bar=el('div','act'),r=el('button','','Antworten');r.onclick=()=>{reply=m.id;renderChat();$('#txt').focus()};bar.append(r);
+      if(mine){const x=el('button','','Löschen');x.onclick=()=>confirm('Nachricht für alle löschen?')&&api('delete',{id:m.id});bar.append(x)}d.append(bar)};
+    box.append(d)});
+  if(stick)box.scrollTop=box.scrollHeight;toBottom=false}
+$('#rx').onclick=()=>{reply=null;renderChat()};
+
+/* Senden */
+let tt=0;
+$('#txt').oninput=()=>{if(cur&&Date.now()-tt>2000){tt=Date.now();api('typing',{to:cur}).catch(()=>{})}};
+$('#form').onsubmit=async e=>{e.preventDefault();const t=$('#txt').value.trim();if(!t||!cur)return;$('#txt').value='';const r=reply;reply=null;toBottom=true;
+  try{await api('send',{to:cur,text:t,reply:r})}catch(x){$('#txt').value=t;alert(x.message)}};
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;const to=cur,t=$('#txt').value.trim();$('#txt').value='';toBottom=true;
+  shrink(f,900,.72,false,img=>api('send',{to,text:t,img,reply}).then(()=>reply=null).catch(x=>alert(x.message)))};
+
+/* Fenster */
+function modal(build){const m=$('#modal'),b=el('div','box');build(b);m.replaceChildren(b);m.hidden=false;m.onclick=e=>{if(e.target===m)m.hidden=true}}
+const close=()=>$('#modal').hidden=true;
+function sw(list,val,pick,label){const w=el('div','sw');w.setAttribute('aria-label',label);list.forEach(c=>{const b=el('button',c===val?'on':'');b.type='button';b.style.background=c||'#000';b.setAttribute('aria-label','Farbe '+(c||'ohne'));b.onclick=()=>{pick(c);[...w.children].forEach(x=>x.className='');b.className='on'};w.append(b)});return w}
+$('#meBtn').onclick=()=>modal(b=>{
+  const l=el('label'),f=document.createElement('input');f.type='file';f.accept='image/*';f.hidden=true;l.append(av(me,96),f);l.style.cssText='align-self:center;cursor:pointer';
+  f.onchange=e=>e.target.files[0]&&shrink(e.target.files[0],128,.75,true,a=>api('profile',{avatar:a}).then(()=>l.firstChild.replaceWith(av({...me,avatar:a},96))));
+  const n=document.createElement('input');n.type='text';n.maxLength=20;n.value=me.name;n.setAttribute('aria-label','Anzeigename');
+  const s=el('button','btn','Speichern');s.onclick=()=>n.value.trim()&&api('profile',{name:n.value}).then(close);
+  const o=el('button','btn g','Abmelden');o.onclick=logout;
+  b.append(el('h2','logo','Mein Profil'),l,el('span','soft','@'+me.id),n,s,el('span','soft','Hintergrund der Seite'),sw(['#09090a','#120d06','#14080d','#07120d','#080d17'],prefs.site,c=>{prefs.site=c;savePrefs();applySite()},'Seitenhintergrund'),o)});
+$('#pAvB').onclick=()=>{const id=cur;modal(b=>{
+  const n=document.createElement('input');n.type='text';n.maxLength=20;n.placeholder=users[id].name;n.value=prefs.nick[id]||'';n.setAttribute('aria-label','Spitzname');
+  const s=el('button','btn','Spitzname speichern');s.onclick=()=>{const v=n.value.trim();v?prefs.nick[id]=v:delete prefs.nick[id];savePrefs();render();close()};
+  b.append(av(users[id],96),el('h2','logo',users[id].name),el('span','soft','Den Spitznamen siehst nur du.'),n,s,el('span','soft','Chat-Hintergrund'),
+    sw(['','#17130a','#1d0c13','#0b1b14','#0c1525'],prefs.bg[id]||'',c=>{c?prefs.bg[id]=c:delete prefs.bg[id];savePrefs();renderChat()},'Chat-Hintergrund'),el('button','btn g','Fertig')).lastChild.onclick=close})};
+
+if(token)connect();else $('#auth').hidden=false;
+</script>
+</body>
+</html>
